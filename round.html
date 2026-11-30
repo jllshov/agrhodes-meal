@@ -664,7 +664,7 @@ var ROOM_SECTIONS = [
   { title:'Resident Status', dept:'Nursing', type:'yesno', items:[
     { key:'resident_contacted', label:'Resident Contacted' },
     { key:'satisfaction', label:'Satisfied With Care', ftag:'F585' },
-    { key:'no_concerns', label:'No Concerns', ftag:'F585' }
+    { key:'no_concerns', label:'Resident Concerns', ftag:'F585', posLabel:'None', negLabel:'Has concerns' }
   ]},
   { title:'Safety', dept:'Safety', type:'passfail', items:[
     { key:'call_light', label:'Call Light Working & Within Reach', ftag:'F919' },
@@ -1499,8 +1499,9 @@ function renderChecklist() {
     section.items.forEach(function(item) {
       var val = roundValues[item.key];
       var itemDept = item.dept || section.dept;
-      var posLabel = section.type === 'yesno' ? 'Yes' : 'Pass';
-      var negLabel = section.type === 'yesno' ? 'No' : 'Fail';
+      // Per-item button words override Yes/No where Yes/No reads backwards (e.g. "No concerns").
+      var posLabel = item.posLabel || (section.type === 'yesno' ? 'Yes' : 'Pass');
+      var negLabel = item.negLabel || (section.type === 'yesno' ? 'No' : 'Fail');
       var posVal = section.type === 'yesno' ? 'yes' : 'pass';
       var negVal = section.type === 'yesno' ? 'no' : 'fail';
       html +=
