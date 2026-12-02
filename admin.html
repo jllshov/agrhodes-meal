@@ -895,7 +895,14 @@ async function voidLog(id) {
       method:'PATCH',
       body: JSON.stringify({ is_voided: true, voided_at: new Date().toISOString(), void_reason: voidReason })
     });
-    showToast(rows.length ? 'Check-in voided' : 'Already voided');
+    if (rows.length) {
+      showToast('Check-in voided');
+    } else {
+      // Nothing changed. Only say "Already voided" if the database really shows it voided;
+      // otherwise the save was blocked (for example a database permission) and must not look like success.
+      const now = await sb(`meal_logs?id=eq.${id}&select=is_voided`);
+      showToast(now.length && now[0].is_voided ? 'Already voided' : "Couldn't void, try again");
+    }
     await loadLogs();
     await loadDashboard();
   } catch(e) { showToast('Error voiding check-in'); console.error(e); }
